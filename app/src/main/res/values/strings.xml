@@ -102,4 +102,6 @@
     <string name="welcome_user">Xin chào, %1$s 👋</string>
     <string name="btn_logout">Đăng xuất</string>
     <string name="logout_done">Đã đăng xuất</string>
+
+    <string name="btn_back">Quay lại</string>
 </resources>

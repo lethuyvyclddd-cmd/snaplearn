@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_settings">Cài đặt</string>
+    <string name="title_settings">Cài đặt</string>
+
+    <string name="set_appearance">Giao diện</string>
+    <string name="set_theme_system">Theo hệ thống</string>
+    <string name="set_theme_light">Sáng</string>
+    <string name="set_theme_dark">Tối</string>
+
+    <string name="set_voice">Giọng đọc</string>
+    <string name="set_speed_slow">Chậm</string>
+    <string name="set_speed_normal">Bình thường</string>
+    <string name="set_speed_fast">Nhanh</string>
+    <string name="set_voice_test">Nghe thử</string>
+    <string name="set_voice_sample">Hello, welcome to SnapLearn</string>
+
+    <string name="set_data">Dữ liệu</string>
+    <string name="set_sync">Đồng bộ lại với đám mây</string>
+    <string name="set_syncing">Đang đồng bộ…</string>
+    <string name="set_sync_done">Đã đồng bộ xong</string>
+    <string name="set_clear_history">Xóa lịch sử nhận dạng</string>
+    <string name="set_clear_notebook">Xóa sổ từ vựng</string>
+    <string name="set_clear_history_msg">Xóa toàn bộ lịch sử nhận dạng? Bản lưu trên đám mây cũng sẽ bị xóa.</string>
+    <string name="set_clear_notebook_msg">Xóa toàn bộ từ trong sổ từ vựng? Bản lưu trên đám mây cũng sẽ bị xóa.</string>
+    <string name="set_cleared">Đã xóa</string>
+
+    <string name="set_account">Tài khoản</string>
+    <string name="set_change_name">Đổi tên hiển thị</string>
+    <string name="set_name_hint">Tên hiển thị</string>
+    <string name="set_name_saved">Đã đổi tên</string>
+    <string name="set_name_empty">Tên không được để trống</string>
+    <string name="set_change_password">Đổi mật khẩu</string>
+    <string name="set_password_msg">Gửi email đặt lại mật khẩu tới %1$s?</string>
+    <string name="set_send">Gửi</string>
+    <string name="set_save">Lưu</string>
+    <string name="set_version">SnapLearn %1$s</string>
+</resources>

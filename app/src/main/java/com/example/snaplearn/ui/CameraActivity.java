@@ -18,6 +18,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -174,6 +175,18 @@ public class CameraActivity extends AppCompatActivity {
             }
         });
         btnSave.setOnClickListener(v -> saveCurrentWord());
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (groupResult.getVisibility() == View.VISIBLE) {
+                    showCameraMode();          // đang xem kết quả -> về chế độ chụp
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();   // thoát trang
+                }
+            }
+        });
+        findViewById(R.id.btnBack).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
                 == PackageManager.PERMISSION_GRANTED) {

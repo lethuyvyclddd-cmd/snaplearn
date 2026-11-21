@@ -19,6 +19,7 @@ public class Speaker {
         tts = new TextToSpeech(context.getApplicationContext(), status -> {
             if (status == TextToSpeech.SUCCESS) {
                 int r = tts.setLanguage(Locale.US);
+                tts.setSpeechRate(Prefs.getSpeechRate(context));   // <-- thêm dòng này
                 ready = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
                 if (!ready) Log.w(TAG, "Không hỗ trợ giọng tiếng Anh");
             } else {
@@ -41,7 +42,10 @@ public class Speaker {
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "snaplearn");
         return true;
     }
-
+    /** Đổi tốc độ đọc (0.7 chậm, 1.0 bình thường, 1.3 nhanh). */
+    public void setSpeechRate(float rate) {
+        if (tts != null) tts.setSpeechRate(rate);
+    }
     public void stop() {
         if (tts != null) tts.stop();
     }

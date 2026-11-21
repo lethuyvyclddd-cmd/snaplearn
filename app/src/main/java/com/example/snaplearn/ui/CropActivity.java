@@ -46,6 +46,10 @@ public class CropActivity extends AppCompatActivity {
             setResult(RESULT_CANCELED);
             finish();
         });
+        findViewById(R.id.btnBack).setOnClickListener(v -> {
+            setResult(RESULT_CANCELED);
+            finish();
+        });
         findViewById(R.id.btnCropReset).setOnClickListener(v -> cropView.reset());
         findViewById(R.id.btnCropUse).setOnClickListener(v -> finishWithCrop());
     }

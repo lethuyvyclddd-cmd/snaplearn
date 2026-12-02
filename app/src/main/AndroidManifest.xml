@@ -25,6 +25,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SnapLearn">
         <activity
+            android:name=".ui.StatisticsActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.SettingsActivity"
             android:exported="false" />
         <activity

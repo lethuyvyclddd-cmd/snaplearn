@@ -40,4 +40,26 @@ public interface HistoryDao {
 
     @Query("DELETE FROM history")
     void clear();
+
+    // ===== Thống kê =====
+
+    @Query("SELECT COUNT(*) FROM history")
+    int count();
+
+    /** Độ tin cậy trung bình; null khi lịch sử trống. */
+    @Query("SELECT AVG(confidence) FROM history")
+    Float avgConfidence();
+
+    /** Đếm các lần nhận dạng có độ tin cậy trong khoảng [min, max). */
+    @Query("SELECT COUNT(*) FROM history WHERE confidence >= :min AND confidence < :max")
+    int countBetween(float min, float max);
+
+    /** Các từ được nhận dạng nhiều nhất. */
+    @Query("SELECT en AS en, MAX(vi) AS vi, COUNT(*) AS cnt FROM history "
+            + "GROUP BY en ORDER BY cnt DESC, en ASC LIMIT :limit")
+    List<WordCount> topWords(int limit);
+
+    /** Thời điểm của mọi lần nhận dạng (để thống kê theo ngày). */
+    @Query("SELECT time FROM history")
+    List<Long> getAllTimes();
 }

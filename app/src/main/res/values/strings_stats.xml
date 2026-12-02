@@ -1,0 +1,34 @@
+<resources>
+    <!-- Menu + tiêu đề -->
+    <string name="btn_stats">Thống kê</string>
+    <string name="title_stats">Thống kê học tập</string>
+    <string name="stat_subtitle">Tiến độ học từ vựng của bạn</string>
+    <string name="msg_stats_empty">Chưa có dữ liệu để thống kê.\nHãy chụp một đồ vật và lưu từ vào sổ.</string>
+
+    <!-- Bốn thẻ tổng quan -->
+    <string name="stat_words_label">Từ đã lưu</string>
+    <string name="stat_scans_label">Lần nhận dạng</string>
+    <string name="stat_scans_hint">(100 lần gần nhất)</string>
+    <string name="stat_avg_label">Độ tin cậy trung bình</string>
+    <string name="stat_streak_label">Chuỗi ngày học</string>
+    <string name="stat_streak_value">%1$d ngày</string>
+    <string name="stat_none">—</string>
+    <string name="stat_percent">%1$d%%</string>
+
+    <!-- Hoạt động 7 ngày -->
+    <string name="stat_week_title">Hoạt động 7 ngày qua</string>
+    <string name="stat_week_hint">Số lần nhận dạng mỗi ngày</string>
+    <string name="stat_week_words">%1$d từ mới được lưu trong 7 ngày qua</string>
+    <string name="stat_today">Hôm nay</string>
+
+    <!-- Phân bố độ tin cậy -->
+    <string name="stat_conf_title">Độ tin cậy của các lần nhận dạng</string>
+    <string name="stat_conf_high">Cao (từ %1$d%%)</string>
+    <string name="stat_conf_mid">Trung bình (%1$d–%2$d%%)</string>
+    <string name="stat_conf_low">Thấp (dưới %1$d%%)</string>
+    <string name="stat_conf_row">%1$s: %2$d lần (%3$d%%)</string>
+
+    <!-- Từ nhận dạng nhiều nhất -->
+    <string name="stat_top_title">Từ nhận dạng nhiều nhất</string>
+    <string name="stat_times">%1$d lần</string>
+</resources>

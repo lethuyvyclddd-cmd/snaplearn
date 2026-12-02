@@ -28,4 +28,13 @@ public interface SavedWordDao {
     /** Xóa sạch sổ từ vựng trên máy (dùng khi đăng xuất). */
     @Query("DELETE FROM saved_words")
     void clear();
+
+    // ===== Thống kê =====
+
+    @Query("SELECT COUNT(*) FROM saved_words")
+    int count();
+
+    /** Thời điểm lưu của mọi từ trong sổ (để thống kê theo ngày). */
+    @Query("SELECT savedAt FROM saved_words")
+    List<Long> getAllSavedAt();
 }

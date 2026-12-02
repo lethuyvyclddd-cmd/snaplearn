@@ -71,6 +71,9 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, QuizActivity.class));
             } else if (id == R.id.nav_history) {
                 startActivity(new Intent(this, HistoryActivity.class));
+            } else if (id == R.id.nav_stats) {                                   // <-- THÊM
+                startActivity(new Intent(this, StatisticsActivity.class));       // <-- THÊM
+            } else if (id == R.id.nav_settings) {
             } else if (id == R.id.nav_settings) {
                 startActivity(new Intent(this, SettingsActivity.class));
             } else if (id == R.id.nav_logout) {

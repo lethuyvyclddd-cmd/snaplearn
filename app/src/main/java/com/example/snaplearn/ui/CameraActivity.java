@@ -66,6 +66,11 @@ public class CameraActivity extends AppCompatActivity {
 
     /** Dưới ngưỡng này thì coi là chưa chắc chắn (có thể là vật mô hình không biết). */
     private static final float CONFIDENCE_THRESHOLD = 0.40f;
+    /** EfficientNet chỉ cho 1 nhãn chính; lấy thêm các nhãn phụ nếu đủ tin cậy. */
+    private static final int IMAGENET_TOP_K = 5;
+    private static final float IMAGENET_MIN_CONF = 0.15f;
+    /** Điểm tối thiểu của COCO để coi là có vật trong ảnh. */
+    private static final float COCO_MIN_SCORE = 0.30f;
     /** Cạnh ảnh hiển thị/lưu vào sổ. Ảnh đưa vào mô hình luôn là 224x224. */
     private static final int DISPLAY_SIZE = 512;
 
@@ -74,7 +79,7 @@ public class CameraActivity extends AppCompatActivity {
     private View groupCamera, groupResult;
     private TextView tvConfidence, tvWord, tvPhonetic, tvVi, tvExample, tvChoicesLabel;
     private LinearLayout choicesLayout;
-    private Button btnCapture, btnGallery, btnRetake, btnSave, btnSpeak;
+    private Button btnCapture, btnGallery, btnRetake, btnSave, btnSpeak, btnAskAi;
 
     private ImageCapture imageCapture;
     private ExecutorService cameraExecutor;
@@ -84,6 +89,7 @@ public class CameraActivity extends AppCompatActivity {
     private VocabRepository cocoVocab;   // từ vựng COCO
     private Speaker speaker;
 
+    private List<Candidate> lastPreds = new ArrayList<>();   // các từ nhận ra ở lần chụp hiện tại
     private Bitmap displayBitmap;                 // ảnh vuông đang hiển thị
     private VocabRepository.Entry currentEntry;   // từ đang hiển thị (null nếu chưa chắc chắn)
     private long historyId = -1;                  // dòng lịch sử của lần chụp này (-1 chưa có, -2 đang ghi)
@@ -134,6 +140,7 @@ public class CameraActivity extends AppCompatActivity {
         btnRetake = findViewById(R.id.btnRetake);
         btnSave = findViewById(R.id.btnSave);
         btnSpeak = findViewById(R.id.btnSpeak);
+        btnAskAi = findViewById(R.id.btnAskAi);
 
         cameraExecutor = Executors.newSingleThreadExecutor();
         speaker = Speaker.getInstance(this);
@@ -175,6 +182,7 @@ public class CameraActivity extends AppCompatActivity {
             }
         });
         btnSave.setOnClickListener(v -> saveCurrentWord());
+        btnAskAi.setOnClickListener(v -> openAiChat());
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -370,6 +378,8 @@ public class CameraActivity extends AppCompatActivity {
         choicesLayout.removeAllViews();
         currentEntry = null;
         historyId = -1;
+        lastPreds = preds == null ? new ArrayList<>() : new ArrayList<>(preds);
+        btnAskAi.setEnabled(!lastPreds.isEmpty());
 
         if (preds == null || preds.isEmpty()) {
             tvWord.setText(R.string.msg_no_model);
@@ -397,10 +407,27 @@ public class CameraActivity extends AppCompatActivity {
             btnSave.setText(R.string.btn_save);
             btnSave.setEnabled(false);
         } else {
-            tvChoicesLabel.setText(R.string.res_not_right);
+            tvChoicesLabel.setText(getString(R.string.res_found, preds.size()));
             showPrediction(top);
         }
         tvChoicesLabel.setVisibility(View.VISIBLE);
+    }
+
+    /** Mở khung chat AI, gửi kèm ảnh vừa chụp và danh sách các vật đã nhận ra. */
+    private void openAiChat() {
+        if (displayBitmap == null || lastPreds.isEmpty()) return;
+        try {
+            File photo = ImageUtils.saveJpeg(displayBitmap, new File(getCacheDir(), "ai_chat.jpg"));
+            ArrayList<String> words = new ArrayList<>();
+            for (Candidate c : lastPreds) {
+                VocabRepository.Entry e = entryOf(c);
+                words.add(e != null ? e.en + " (" + e.vi + ")" : c.label);
+            }
+            AiChatBottomSheet.newInstance(photo.getAbsolutePath(), words)
+                    .show(getSupportFragmentManager(), "ai_chat");
+        } catch (IOException e) {
+            Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
     }
 
     /** Hiện thẻ từ vựng cho một dự đoán (dùng cho kết quả đầu và khi người dùng chọn lại). */
@@ -436,9 +463,10 @@ public class CameraActivity extends AppCompatActivity {
             b.setAllCaps(false);
             b.setTextSize(12);
             b.setMaxLines(3);
+            b.setMinWidth(dp(88));
             b.setOnClickListener(v -> showPrediction(p));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             int m = dp(3);
             lp.setMargins(m, 0, m, 0);
             choicesLayout.addView(b, lp);
@@ -452,18 +480,25 @@ public class CameraActivity extends AppCompatActivity {
     }
 
     /**
-     * Gộp kết quả của EfficientNet (top 3) và COCO (đồ vật điểm >= 0.30), xếp theo độ tin cậy,
-     * bỏ trùng theo từ tiếng Anh (vd laptop có ở cả hai mô hình), lấy 3 kết quả đầu.
+     * Gộp kết quả của EfficientNet (các nhãn có độ tin cậy >= IMAGENET_MIN_CONF) và COCO
+     * (mọi vật có điểm >= COCO_MIN_SCORE), xếp theo độ tin cậy giảm dần và bỏ trùng theo từ
+     * tiếng Anh (vd laptop có ở cả hai mô hình). Trả về TẤT CẢ từ nhận ra được.
      */
     private List<Candidate> collectCandidates(Bitmap input224, Bitmap display) {
         List<Candidate> all = new ArrayList<>();
         if (classifier != null) {
-            for (Classifier.Prediction p : classifier.classify(input224, 3)) {
-                if (p.index >= 0) all.add(new Candidate(Candidate.IMAGENET, p.index, p.label, p.confidence));
+            List<Classifier.Prediction> preds = classifier.classify(input224, IMAGENET_TOP_K);
+            for (int i = 0; i < preds.size(); i++) {
+                Classifier.Prediction p = preds.get(i);
+                if (p.index < 0) continue;
+                // Luôn giữ nhãn đứng đầu (để còn hiện "chưa chắc chắn"), nhãn phụ phải đủ tin cậy
+                if (i == 0 || p.confidence >= IMAGENET_MIN_CONF) {
+                    all.add(new Candidate(Candidate.IMAGENET, p.index, p.label, p.confidence));
+                }
             }
         }
         if (detector != null) {
-            for (ObjectDetector.Detection d : detector.detect(display, 0.30f)) {
+            for (ObjectDetector.Detection d : detector.detect(display, COCO_MIN_SCORE)) {
                 all.add(new Candidate(Candidate.COCO, d.classId, d.label, d.score));
             }
         }
@@ -473,7 +508,6 @@ public class CameraActivity extends AppCompatActivity {
         Set<String> seen = new HashSet<>();
         for (Candidate c : all) {
             if (seen.add(nameOf(c).toLowerCase(Locale.ROOT))) merged.add(c);
-            if (merged.size() == 3) break;
         }
         return merged;
     }

@@ -80,10 +80,15 @@
     <string name="btn_cancel">Hủy</string>
     <string name="msg_history_empty">Chưa có lần nhận dạng nào.\nHãy chụp một đồ vật để bắt đầu.</string>
     <string name="dlg_clear_title">Xóa lịch sử?</string>
+    <string name="dlg_delete_item_title">Xóa mục này?</string>
+    <string name="dlg_delete_item_message">Xóa \"%1$s\" khỏi lịch sử nhận dạng? Sổ từ vựng không bị ảnh hưởng.</string>
     <string name="dlg_clear_message">Toàn bộ lịch sử nhận dạng sẽ bị xóa. Sổ từ vựng không bị ảnh hưởng.</string>
 
     <!-- Mới thêm cho giao diện đẹp hơn -->
     <string name="notebook_count">%1$d từ đã lưu</string>
+    <string name="notebook_count_filtered">%1$d / %2$d từ</string>
+    <string name="search_hint">Tìm từ tiếng Anh hoặc tiếng Việt</string>
+    <string name="msg_search_empty">Không tìm thấy từ nào.\nThử gõ từ khác nhé.</string>
     <string name="history_count">%1$d lần nhận dạng gần đây</string>
 
     <!-- ===== Đăng nhập / Đăng ký (Firebase) ===== -->

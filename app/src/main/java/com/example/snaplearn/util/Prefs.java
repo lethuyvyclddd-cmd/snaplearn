@@ -5,12 +5,19 @@ import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
+import java.util.HashSet;
+import java.util.Set;
+import java.util.TimeZone;
+
 /** Lưu các tuỳ chọn trong màn hình Cài đặt (giao diện sáng/tối, tốc độ giọng đọc). */
 public final class Prefs {
 
     private static final String FILE = "snaplearn_prefs";
     private static final String KEY_THEME = "theme_mode";
     private static final String KEY_RATE = "speech_rate";
+    private static final String KEY_STUDY_DAYS = "study_days";
+    private static final long DAY_MS = 24L * 60 * 60 * 1000;
+    private static final int KEEP_DAYS = 400;
 
     private Prefs() {}
 
@@ -33,5 +40,39 @@ public final class Prefs {
 
     public static void setSpeechRate(Context c, float rate) {
         sp(c).edit().putFloat(KEY_RATE, rate).apply();
+    }
+
+    // ===== Ngày đã ôn tập (để tính chuỗi ngày học trong Thống kê) =====
+
+    /** Số thứ tự ngày (theo múi giờ của máy) của một thời điểm. */
+    public static long dayOf(long timeMillis) {
+        return Math.floorDiv(timeMillis + TimeZone.getDefault().getOffset(timeMillis), DAY_MS);
+    }
+
+    /** Ghi nhận hôm nay có ôn tập (làm Quiz). */
+    public static void markStudyDay(Context c) {
+        long today = dayOf(System.currentTimeMillis());
+        Set<Long> days = getStudyDays(c);
+        if (!days.add(today)) return;
+        Set<String> out = new HashSet<>();
+        for (Long d : days) if (today - d < KEEP_DAYS) out.add(String.valueOf(d));
+        sp(c).edit().putStringSet(KEY_STUDY_DAYS, out).apply();
+    }
+
+    public static Set<Long> getStudyDays(Context c) {
+        Set<Long> days = new HashSet<>();
+        for (String s : sp(c).getStringSet(KEY_STUDY_DAYS, new HashSet<>())) {
+            try {
+                days.add(Long.parseLong(s));
+            } catch (NumberFormatException ignored) {
+                // bỏ qua giá trị hỏng
+            }
+        }
+        return days;
+    }
+
+    /** Dùng khi đăng xuất để tài khoản khác không thừa hưởng chuỗi ngày học. */
+    public static void clearStudyDays(Context c) {
+        sp(c).edit().remove(KEY_STUDY_DAYS).apply();
     }
 }

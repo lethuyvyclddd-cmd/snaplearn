@@ -13,25 +13,24 @@ import com.example.snaplearn.data.AppDatabase;
 import com.example.snaplearn.data.HistoryDao;
 import com.example.snaplearn.data.SavedWordDao;
 import com.example.snaplearn.data.WordCount;
+import com.example.snaplearn.util.Prefs;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.util.Calendar;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.TimeZone;
 
 /**
  * Trang thống kê học tập. Mọi số liệu lấy từ cơ sở dữ liệu Room trên máy
- * (bảng saved_words và history) nên xem được cả khi không có mạng.
+ * (bảng saved_words và history) và SharedPreferences (ngày làm Quiz) nên xem được cả khi không có mạng.
  * Lưu ý: lịch sử chỉ giữ tối đa 100 lần nhận dạng gần nhất nên các số liệu
  * về nhận dạng được tính trên 100 lần đó.
  */
 public class StatisticsActivity extends AppCompatActivity {
 
-    private static final long DAY_MS = 24L * 60 * 60 * 1000;
     private static final int TOP_LIMIT = 5;
     private static final int DAYS = 7;
     /** Ngưỡng độ tin cậy: trùng với quy tắc 0,40 ở màn hình Chụp ảnh. */
@@ -117,6 +116,7 @@ public class StatisticsActivity extends AppCompatActivity {
             Set<Long> active = new HashSet<>();
             for (Long t : scanTimes) active.add(dayOf(t));
             for (Long t : saveTimes) active.add(dayOf(t));
+            active.addAll(Prefs.getStudyDays(this));      // ngày làm Quiz
             int streakTmp = 0;
             long d = active.contains(today) ? today : today - 1;
             while (active.contains(d)) {
@@ -149,12 +149,15 @@ public class StatisticsActivity extends AppCompatActivity {
 
         // Biểu đồ 7 ngày
         SimpleDateFormat fmt = new SimpleDateFormat("dd/MM", Locale.getDefault());
-        long now = System.currentTimeMillis();
         String[] labels = new String[DAYS];
         for (int i = 0; i < DAYS; i++) {
-            labels[i] = i == DAYS - 1
-                    ? getString(R.string.stat_today)
-                    : fmt.format(new Date(now - (long) (DAYS - 1 - i) * DAY_MS));
+            if (i == DAYS - 1) {
+                labels[i] = getString(R.string.stat_today);
+            } else {
+                Calendar c = Calendar.getInstance();          // lùi theo lịch, không lệch khi đổi giờ
+                c.add(Calendar.DAY_OF_YEAR, -(DAYS - 1 - i));
+                labels[i] = fmt.format(c.getTime());
+            }
         }
         chart.setData(labels, perDay);
 
@@ -188,6 +191,6 @@ public class StatisticsActivity extends AppCompatActivity {
 
     /** Số thứ tự ngày (theo múi giờ của máy) của một thời điểm. */
     private static long dayOf(long timeMillis) {
-        return Math.floorDiv(timeMillis + TimeZone.getDefault().getOffset(timeMillis), DAY_MS);
+        return Prefs.dayOf(timeMillis);
     }
 }

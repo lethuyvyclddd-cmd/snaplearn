@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Base64;
 import android.util.Log;
+import com.example.snaplearn.util.Prefs;
 
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
@@ -229,6 +230,7 @@ public final class CloudSync {
     public static void clearLocal(Context context) {
         final Context app = context.getApplicationContext();
         synced = false;
+        Prefs.clearStudyDays(app);
         AppDatabase.IO.execute(() -> {
             try {
                 AppDatabase db = AppDatabase.get(app);

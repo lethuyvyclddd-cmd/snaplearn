@@ -26,6 +26,22 @@
     <string name="set_voice_test">Nghe thử</string>
     <string name="set_voice_sample">Hello, welcome to SnapLearn</string>
 
+    <string name="set_reminder">Nhắc học hằng ngày</string>
+    <string name="set_reminder_switch">Nhắc tôi ôn tập mỗi ngày</string>
+    <string name="set_reminder_hint">Mỗi ngày app sẽ nhắc bạn ôn các từ đã đến hạn. Hôm nào bạn đã ôn rồi thì không nhắc.</string>
+    <string name="set_reminder_time">Giờ nhắc</string>
+    <string name="set_reminder_pick">Chọn giờ nhắc</string>
+    <string name="set_reminder_on">Đã bật nhắc học lúc %1$s mỗi ngày</string>
+    <string name="set_reminder_off">Đã tắt nhắc học</string>
+    <string name="set_reminder_denied">Chưa được cấp quyền thông báo. Bạn hãy bật thông báo cho SnapLearn trong Cài đặt của điện thoại nhé.</string>
+
+    <string name="notif_channel_name">Nhắc học hằng ngày</string>
+    <string name="notif_channel_desc">Nhắc bạn ôn tập từ vựng mỗi ngày</string>
+    <string name="notif_title">Đến giờ ôn tập rồi! 📚</string>
+    <string name="notif_text_due">Hôm nay có %1$d từ cần ôn. Vào làm một bài Quiz nhé!</string>
+    <string name="notif_text_done">Bạn đã ôn hết các từ đến hạn. Thử chụp thêm một đồ vật mới nhé!</string>
+    <string name="notif_text_empty">Chụp một đồ vật để học từ đầu tiên nào!</string>
+
     <string name="set_data">Dữ liệu</string>
     <string name="set_sync">Đồng bộ lại với đám mây</string>
     <string name="set_syncing">Đang đồng bộ…</string>

@@ -69,9 +69,24 @@ public final class CloudSync {
         m.put("phonetic", w.phonetic);
         m.put("example", w.example);
         m.put("savedAt", w.savedAt);
+        m.put("box", w.box);
+        m.put("dueAt", w.dueAt);
+        m.put("wrongCount", w.wrongCount);
         m.put("thumb", thumbBase64(w.imagePath));
         user.collection("words").document(String.valueOf(w.vocabIndex)).set(m)
                 .addOnFailureListener(e -> Log.w(TAG, "pushWord lỗi", e));
+    }
+
+    /** Chỉ cập nhật tiến độ ôn tập (không gửi lại ảnh). Bỏ qua nếu từ chưa có trên Firestore. */
+    public static void pushReview(SavedWord w) {
+        DocumentReference user = userDoc();
+        if (user == null || w == null) return;
+        Map<String, Object> m = new HashMap<>();
+        m.put("box", w.box);
+        m.put("dueAt", w.dueAt);
+        m.put("wrongCount", w.wrongCount);
+        user.collection("words").document(String.valueOf(w.vocabIndex)).update(m)
+                .addOnFailureListener(e -> Log.w(TAG, "pushReview lỗi", e));
     }
 
     public static void deleteWord(SavedWord w) {
@@ -191,6 +206,12 @@ public final class CloudSync {
                 w.example = d.getString("example");
                 Long at = d.getLong("savedAt");
                 w.savedAt = at == null ? System.currentTimeMillis() : at;
+                Long box = d.getLong("box");
+                Long due = d.getLong("dueAt");
+                Long wrong = d.getLong("wrongCount");
+                w.box = box == null ? 0 : box.intValue();
+                w.dueAt = due == null ? 0 : due;
+                w.wrongCount = wrong == null ? 0 : wrong.intValue();
                 w.imagePath = writeThumb(app, "thumbs", "cloud_" + idx + ".jpg", d.getString("thumb"));
                 wd.insert(w);
             }

@@ -12,7 +12,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-@Database(entities = {SavedWord.class, HistoryItem.class}, version = 2, exportSchema = false)
+@Database(entities = {SavedWord.class, HistoryItem.class}, version = 3, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     /** Luồng nền dùng chung cho mọi thao tác database (Room không cho chạy trên luồng chính). */
@@ -31,6 +31,16 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** Phiên bản 2 -> 3: thêm 3 cột theo dõi tiến độ ôn tập, từ cũ coi như đến hạn ngay. */
+    private static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `saved_words` ADD COLUMN `box` INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("ALTER TABLE `saved_words` ADD COLUMN `dueAt` INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("ALTER TABLE `saved_words` ADD COLUMN `wrongCount` INTEGER NOT NULL DEFAULT 0");
+        }
+    };
+
     private static volatile AppDatabase instance;
 
     public abstract SavedWordDao savedWordDao();
@@ -43,7 +53,7 @@ public abstract class AppDatabase extends RoomDatabase {
                 if (instance == null) {
                     instance = Room.databaseBuilder(
                                     context.getApplicationContext(), AppDatabase.class, "snaplearn.db")
-                            .addMigrations(MIGRATION_1_2)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                             .build();
                 }
             }

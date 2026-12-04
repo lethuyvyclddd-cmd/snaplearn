@@ -89,6 +89,8 @@
 
     <!-- Mới thêm cho giao diện đẹp hơn -->
     <string name="notebook_count">%1$d từ đã lưu</string>
+    <string name="notebook_count_due">%1$d từ đã lưu · %2$d cần ôn</string>
+    <string name="quiz_review_note">%1$d từ làm sai sẽ được hỏi lại sớm ở lần ôn sau.</string>
     <string name="notebook_count_filtered">%1$d / %2$d từ</string>
     <string name="search_hint">Tìm từ tiếng Anh hoặc tiếng Việt</string>
     <string name="msg_search_empty">Không tìm thấy từ nào.\nThử gõ từ khác nhé.</string>

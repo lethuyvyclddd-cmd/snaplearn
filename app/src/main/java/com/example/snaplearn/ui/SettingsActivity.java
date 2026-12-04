@@ -1,7 +1,10 @@
 package com.example.snaplearn.ui;
 
+import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -9,8 +12,11 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.content.ContextCompat;
 import androidx.core.os.LocaleListCompat;
 
 import com.example.snaplearn.R;
@@ -19,10 +25,14 @@ import com.example.snaplearn.data.CloudSync;
 import com.example.snaplearn.data.HistoryItem;
 import com.example.snaplearn.data.SavedWord;
 import com.example.snaplearn.util.Prefs;
+import com.example.snaplearn.util.ReminderScheduler;
 import com.example.snaplearn.util.Speaker;
 import com.example.snaplearn.util.UserUtils;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.timepicker.MaterialTimePicker;
+import com.google.android.material.timepicker.TimeFormat;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuth;
@@ -31,6 +41,7 @@ import com.google.firebase.auth.UserProfileChangeRequest;
 
 import java.io.File;
 import java.util.List;
+import java.util.Locale;
 
 /** Cài đặt: giao diện, giọng đọc, dữ liệu và tài khoản. */
 public class SettingsActivity extends AppCompatActivity {
@@ -43,6 +54,20 @@ public class SettingsActivity extends AppCompatActivity {
     private TextView tvAccountName, tvAccountEmail;
     private MaterialButton btnSync;
     private Speaker speaker;
+    private MaterialSwitch switchReminder;
+    private MaterialButton btnReminderTime;
+    private boolean updatingReminderUi; // true khi tự đặt trạng thái công tắc bằng code, không phải người dùng bấm
+
+    /** Hộp xin quyền thông báo (Android 13+). Phải khai báo trước khi Activity bắt đầu. */
+    private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) {
+                    enableReminder();
+                } else {
+                    setReminderSwitch(false);
+                    Toast.makeText(this, R.string.set_reminder_denied, Toast.LENGTH_LONG).show();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,6 +88,7 @@ public class SettingsActivity extends AppCompatActivity {
         setupTheme();
         setupLanguage();
         setupVoice();
+        setupReminder();
         setupData();
         setupAccount();
         showVersion();
@@ -134,6 +160,77 @@ public class SettingsActivity extends AppCompatActivity {
                 Toast.makeText(this, R.string.msg_no_tts, Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    // ---------------------------------------------------------------- Nhắc học
+
+    private boolean hasNotificationPermission() {
+        return Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(this,
+                Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private String reminderTimeText() {
+        return String.format(Locale.getDefault(), "%02d:%02d",
+                Prefs.getReminderHour(this), Prefs.getReminderMinute(this));
+    }
+
+    private void setReminderSwitch(boolean on) {
+        updatingReminderUi = true;
+        switchReminder.setChecked(on);
+        updatingReminderUi = false;
+        btnReminderTime.setEnabled(on);
+    }
+
+    private void setupReminder() {
+        switchReminder = findViewById(R.id.switchReminder);
+        btnReminderTime = findViewById(R.id.btnReminderTime);
+        btnReminderTime.setText(reminderTimeText());
+
+        // Đang bật mà hệ thống đã thu hồi quyền thông báo thì hiển thị là tắt cho đúng thực tế
+        boolean on = Prefs.isReminderOn(this) && hasNotificationPermission();
+        setReminderSwitch(on);
+        if (on) ReminderScheduler.schedule(this); // bảo đảm báo thức luôn còn
+
+        switchReminder.setOnCheckedChangeListener((button, checked) -> {
+            if (updatingReminderUi) return;
+            if (!checked) {
+                Prefs.setReminderOn(this, false);
+                ReminderScheduler.cancel(this);
+                btnReminderTime.setEnabled(false);
+                Toast.makeText(this, R.string.set_reminder_off, Toast.LENGTH_SHORT).show();
+            } else if (hasNotificationPermission()) {
+                enableReminder();
+            } else {
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+            }
+        });
+
+        btnReminderTime.setOnClickListener(v -> {
+            MaterialTimePicker picker = new MaterialTimePicker.Builder()
+                    .setTimeFormat(TimeFormat.CLOCK_24H)
+                    .setHour(Prefs.getReminderHour(this))
+                    .setMinute(Prefs.getReminderMinute(this))
+                    .setTitleText(R.string.set_reminder_pick)
+                    .build();
+            picker.addOnPositiveButtonClickListener(x -> {
+                Prefs.setReminderTime(this, picker.getHour(), picker.getMinute());
+                btnReminderTime.setText(reminderTimeText());
+                if (Prefs.isReminderOn(this)) {
+                    ReminderScheduler.schedule(this); // đặt lại theo giờ mới
+                    Toast.makeText(this, getString(R.string.set_reminder_on, reminderTimeText()),
+                            Toast.LENGTH_SHORT).show();
+                }
+            });
+            picker.show(getSupportFragmentManager(), "reminder_time");
+        });
+    }
+
+    private void enableReminder() {
+        Prefs.setReminderOn(this, true);
+        ReminderScheduler.schedule(this);
+        setReminderSwitch(true);
+        Toast.makeText(this, getString(R.string.set_reminder_on, reminderTimeText()),
+                Toast.LENGTH_SHORT).show();
     }
 
     // ---------------------------------------------------------------- Dữ liệu

@@ -22,6 +22,7 @@ import com.example.snaplearn.data.AppDatabase;
 import com.example.snaplearn.data.CloudSync;
 import com.example.snaplearn.R;
 import com.example.snaplearn.data.SavedWord;
+import com.example.snaplearn.util.Review;
 import com.example.snaplearn.util.Speaker;
 
 import java.io.File;
@@ -105,8 +106,10 @@ public class NotebookActivity extends AppCompatActivity {
         tvEmpty.setText(total == 0 ? R.string.msg_notebook_empty : R.string.msg_search_empty);
         tvCount.setVisibility(total > 0 ? View.VISIBLE : View.GONE);
         if (total > 0) {
+            int due = adapter.getDueCount();
             tvCount.setText(hasQuery
                     ? getString(R.string.notebook_count_filtered, shown, total)
+                    : due > 0 ? getString(R.string.notebook_count_due, total, due)
                     : getString(R.string.notebook_count, total));
         }
     }
@@ -155,6 +158,11 @@ public class NotebookActivity extends AppCompatActivity {
 
         int getTotalCount() {
             return all.size();
+        }
+
+        /** Số từ đã đến hạn ôn (theo ôn tập thông minh). */
+        int getDueCount() {
+            return Review.countDue(all, System.currentTimeMillis());
         }
 
         @NonNull

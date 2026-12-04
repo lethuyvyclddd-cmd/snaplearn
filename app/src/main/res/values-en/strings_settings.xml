@@ -41,4 +41,18 @@
     <string name="set_send">Send</string>
     <string name="set_save">Save</string>
     <string name="set_version">SnapLearn %1$s</string>
+    <string name="set_reminder">Daily reminder</string>
+    <string name="set_reminder_switch">Remind me to practice every day</string>
+    <string name="set_reminder_hint">Each day the app reminds you to review the words that are due. No reminder on days you have already practiced.</string>
+    <string name="set_reminder_time">Reminder time</string>
+    <string name="set_reminder_pick">Select reminder time</string>
+    <string name="set_reminder_on">Daily reminder set for %1$s</string>
+    <string name="set_reminder_off">Daily reminder turned off</string>
+    <string name="set_reminder_denied">Notification permission wasn\'t granted. Please enable notifications for SnapLearn in your phone\'s Settings.</string>
+    <string name="notif_channel_name">Daily reminder</string>
+    <string name="notif_channel_desc">Reminds you to practice vocabulary every day</string>
+    <string name="notif_title">Time to practice! 📚</string>
+    <string name="notif_text_due">You have %1$d words to review today. Take a quick quiz!</string>
+    <string name="notif_text_done">You\'ve reviewed all your due words. Try snapping a new object!</string>
+    <string name="notif_text_empty">Snap an object to learn your first word!</string>
 </resources>

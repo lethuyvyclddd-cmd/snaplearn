@@ -29,6 +29,16 @@ public interface SavedWordDao {
     @Query("DELETE FROM saved_words")
     void clear();
 
+    // ===== Ôn tập thông minh =====
+
+    /** Lưu kết quả ôn tập của một từ. */
+    @Query("UPDATE saved_words SET box = :box, dueAt = :dueAt, wrongCount = :wrongCount WHERE id = :id")
+    void updateReview(long id, int box, long dueAt, int wrongCount);
+
+    /** Số từ đã đến hạn ôn tại thời điểm :now. */
+    @Query("SELECT COUNT(*) FROM saved_words WHERE dueAt <= :now")
+    int countDue(long now);
+
     // ===== Thống kê =====
 
     @Query("SELECT COUNT(*) FROM saved_words")

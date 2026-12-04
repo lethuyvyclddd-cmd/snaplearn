@@ -125,4 +125,6 @@
     <string name="btn_logout">Sign out</string>
     <string name="logout_done">Signed out</string>
     <string name="btn_back">Back</string>
+    <string name="notebook_count_due">%1$d words saved · %2$d due for review</string>
+    <string name="quiz_review_note">%1$d words you missed will come back sooner in your next review.</string>
 </resources>

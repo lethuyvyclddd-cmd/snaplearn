@@ -4,6 +4,10 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Cần để đăng nhập / đăng ký với Firebase -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 13+: cần được cấp mới hiện được thông báo nhắc học -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Đặt lại báo thức nhắc học sau khi khởi động lại máy -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-feature
         android:name="android.hardware.camera"
@@ -58,6 +62,21 @@
             android:name=".ui.CameraActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+
+        <!-- Nhắc học hằng ngày -->
+        <receiver
+            android:name=".util.ReminderReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".util.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Màn hình khởi động. Chưa đăng nhập thì tự chuyển sang LoginActivity -->
         <activity

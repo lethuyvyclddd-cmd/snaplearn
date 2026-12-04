@@ -21,6 +21,9 @@ public final class Prefs {
     public static final String ACCENT_UK = "uk";
     public static final String ACCENT_AU = "au";
     private static final String KEY_STUDY_DAYS = "study_days";
+    private static final String KEY_REMINDER_ON = "reminder_on";
+    private static final String KEY_REMINDER_HOUR = "reminder_hour";
+    private static final String KEY_REMINDER_MIN = "reminder_min";
     private static final long DAY_MS = 24L * 60 * 60 * 1000;
     private static final int KEEP_DAYS = 400;
 
@@ -94,5 +97,28 @@ public final class Prefs {
     /** Dùng khi đăng xuất để tài khoản khác không thừa hưởng chuỗi ngày học. */
     public static void clearStudyDays(Context c) {
         sp(c).edit().remove(KEY_STUDY_DAYS).apply();
+    }
+
+    // ===== Nhắc học hàng ngày =====
+
+    public static boolean isReminderOn(Context c) {
+        return sp(c).getBoolean(KEY_REMINDER_ON, false);
+    }
+
+    public static void setReminderOn(Context c, boolean on) {
+        sp(c).edit().putBoolean(KEY_REMINDER_ON, on).apply();
+    }
+
+    /** Giờ nhắc (0-23), mặc định 20 giờ. */
+    public static int getReminderHour(Context c) {
+        return sp(c).getInt(KEY_REMINDER_HOUR, 20);
+    }
+
+    public static int getReminderMinute(Context c) {
+        return sp(c).getInt(KEY_REMINDER_MIN, 0);
+    }
+
+    public static void setReminderTime(Context c, int hour, int minute) {
+        sp(c).edit().putInt(KEY_REMINDER_HOUR, hour).putInt(KEY_REMINDER_MIN, minute).apply();
     }
 }

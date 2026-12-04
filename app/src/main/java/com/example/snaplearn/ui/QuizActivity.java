@@ -30,9 +30,11 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.snaplearn.R;
 import com.example.snaplearn.data.AppDatabase;
+import com.example.snaplearn.data.CloudSync;
 import com.example.snaplearn.data.SavedWord;
 import com.example.snaplearn.data.VocabRepository;
 import com.example.snaplearn.util.Prefs;
+import com.example.snaplearn.util.Review;
 import com.example.snaplearn.util.Speaker;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -297,11 +299,10 @@ public class QuizActivity extends AppCompatActivity {
             showEmpty();
             return;
         }
-        List<SavedWord> shuffled = new ArrayList<>(st.saved);
-        Collections.shuffle(shuffled, random);
-        int n = Math.min(MAX_QUESTIONS, shuffled.size());
+        // Ôn tập thông minh: ưu tiên từ đã đến hạn và từ hay làm sai
+        List<SavedWord> picked = Review.pick(st.saved, MAX_QUESTIONS, System.currentTimeMillis(), random);
         st.questions = new ArrayList<>();
-        for (int i = 0; i < n; i++) st.questions.add(buildQuestion(shuffled.get(i)));
+        for (SavedWord w : picked) st.questions.add(buildQuestion(w));
         st.current = 0;
         st.score = 0;
         st.started = true;
@@ -849,7 +850,22 @@ public class QuizActivity extends AppCompatActivity {
         st.lastCorrect = correct;
         st.lastCorrectText = correctText;
         Prefs.markStudyDay(this); // tính vào chuỗi ngày học ở màn Thống kê
+        recordReview(q.word, correct);
         applyFeedback(q, correct, correctText, true);
+    }
+
+    /** Ghi kết quả vào bậc ghi nhớ của từ (lưu máy và đồng bộ đám mây) để lần sau hỏi đúng lúc. */
+    private void recordReview(SavedWord w, boolean correct) {
+        Review.apply(w, correct, System.currentTimeMillis());
+        final Context app = getApplicationContext();
+        AppDatabase.IO.execute(() -> {
+            try {
+                AppDatabase.get(app).savedWordDao().updateReview(w.id, w.box, w.dueAt, w.wrongCount);
+                CloudSync.pushReview(w);
+            } catch (Exception ignored) {
+                // lỗi lưu không được làm hỏng bài đang làm
+            }
+        });
     }
 
     private void applyFeedback(Question q, boolean correct, String correctText, boolean speak) {
@@ -901,8 +917,11 @@ public class QuizActivity extends AppCompatActivity {
         tvScore.setText(getString(R.string.quiz_score, st.score, total));
         double ratio = total == 0 ? 0 : (double) st.score / total;
         tvEmoji.setText(ratio >= 0.8 ? "🏆" : ratio >= 0.5 ? "👍" : "💪");
-        tvResultMsg.setText(ratio >= 0.8 ? R.string.quiz_msg_great
+        String msg = getString(ratio >= 0.8 ? R.string.quiz_msg_great
                 : ratio >= 0.5 ? R.string.quiz_msg_good : R.string.quiz_msg_try);
+        int wrong = total - st.score;
+        if (wrong > 0) msg += "\n" + getString(R.string.quiz_review_note, wrong);
+        tvResultMsg.setText(msg);
     }
 
     @Override

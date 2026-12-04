@@ -64,6 +64,9 @@
     <string name="ai_chip_2">Đặt câu nói rõ vị trí các vật</string>
     <string name="ai_chip_3">Cho mình thêm từ vựng liên quan</string>
     <string name="ai_context">Bạn là trợ lý học tiếng Anh trong ứng dụng SnapLearn, dành cho người Việt Nam. Ảnh đính kèm là ảnh người dùng vừa chụp. Ứng dụng đã nhận ra các vật sau: %1$s. Danh sách này có thể sai hoặc thiếu, hãy dựa vào những gì bạn thực sự thấy trong ảnh. Khi người dùng nhờ đặt câu, hãy viết câu tiếng Anh tự nhiên, đúng với vị trí và mối quan hệ thật của các vật trong ảnh (ví dụ vật nào ở trên, cạnh hay trong vật nào), kèm bản dịch tiếng Việt. Trả lời ngắn gọn bằng tiếng Việt, câu ví dụ bằng tiếng Anh, không dùng ký hiệu markdown như dấu sao hoặc dấu thăng.</string>
+    <string name="ai_user_request">Yêu cầu của người dùng</string>
+    <string name="ai_err_init">chưa khởi tạo được AI</string>
+    <string name="msg_source_image">ảnh nguồn</string>
     <string name="quiz_correct">Chính xác!</string>
     <string name="quiz_wrong">Chưa đúng. Đáp án: %1$s</string>
     <string name="quiz_next">Câu tiếp theo</string>

@@ -11,6 +11,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.os.LocaleListCompat;
 
 import com.example.snaplearn.R;
 import com.example.snaplearn.data.AppDatabase;
@@ -60,6 +61,7 @@ public class SettingsActivity extends AppCompatActivity {
         btnSync = findViewById(R.id.btnSync);
 
         setupTheme();
+        setupLanguage();
         setupVoice();
         setupData();
         setupAccount();
@@ -83,9 +85,41 @@ public class SettingsActivity extends AppCompatActivity {
         });
     }
 
+    // ---------------------------------------------------------------- Ngôn ngữ giao diện
+
+    private void setupLanguage() {
+        RadioGroup rg = findViewById(R.id.rgLanguage);
+        LocaleListCompat current = AppCompatDelegate.getApplicationLocales();
+        String lang = current.isEmpty() || current.get(0) == null ? "" : current.get(0).getLanguage();
+        rg.check("vi".equals(lang) ? R.id.rbLangVi : "en".equals(lang) ? R.id.rbLangEn : R.id.rbLangSystem);
+        rg.setOnCheckedChangeListener((group, id) -> {
+            String tag = id == R.id.rbLangVi ? "vi" : id == R.id.rbLangEn ? "en" : ""; // "" = theo hệ thống
+            // AppCompat tự lưu lựa chọn và tạo lại các màn hình đang mở bằng ngôn ngữ mới
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag));
+        });
+    }
+
     // ---------------------------------------------------------------- Giọng đọc
 
     private void setupVoice() {
+        RadioGroup ra = findViewById(R.id.rgAccent);
+        String accent = Prefs.getVoiceAccent(this);
+        ra.check(Prefs.ACCENT_UK.equals(accent) ? R.id.rbAccentUk
+                : Prefs.ACCENT_AU.equals(accent) ? R.id.rbAccentAu : R.id.rbAccentUs);
+        ra.setOnCheckedChangeListener((group, id) -> {
+            String a = id == R.id.rbAccentUk ? Prefs.ACCENT_UK
+                    : id == R.id.rbAccentAu ? Prefs.ACCENT_AU : Prefs.ACCENT_US;
+            Prefs.setVoiceAccent(this, a);
+            boolean exact = speaker.applyAccent();
+            if (!exact) {
+                int label = Prefs.ACCENT_UK.equals(a) ? R.string.set_accent_uk
+                        : Prefs.ACCENT_AU.equals(a) ? R.string.set_accent_au : R.string.set_accent_us;
+                Toast.makeText(this, getString(R.string.msg_accent_missing, getString(label)),
+                        Toast.LENGTH_LONG).show();
+            }
+            speaker.speak(getString(R.string.set_voice_sample)); // nghe thử ngay bằng giọng vừa chọn
+        });
+
         RadioGroup rg = findViewById(R.id.rgSpeed);
         float rate = Prefs.getSpeechRate(this);
         rg.check(rate < 0.85f ? R.id.rbSlow : rate > 1.15f ? R.id.rbFast : R.id.rbNormal);

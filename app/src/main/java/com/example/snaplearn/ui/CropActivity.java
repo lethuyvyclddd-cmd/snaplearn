@@ -35,7 +35,7 @@ public class CropActivity extends AppCompatActivity {
         String path = getIntent().getStringExtra(EXTRA_SRC_PATH);
         Bitmap bmp = path == null ? null : BitmapFactory.decodeFile(path);
         if (bmp == null) {
-            Toast.makeText(this, getString(R.string.msg_gallery_error, "ảnh nguồn"), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.msg_gallery_error, getString(R.string.msg_source_image)), Toast.LENGTH_LONG).show();
             setResult(RESULT_CANCELED);
             finish();
             return;

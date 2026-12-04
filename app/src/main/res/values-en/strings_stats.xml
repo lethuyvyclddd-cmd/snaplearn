@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="btn_stats">Statistics</string>
+    <string name="title_stats">Study statistics</string>
+    <string name="stat_subtitle">Your vocabulary progress</string>
+    <string name="msg_stats_empty">No data to show yet.\nTake a photo of an object and save a word to your notebook.</string>
+    <string name="stat_words_label">Saved words</string>
+    <string name="stat_scans_label">Recognitions</string>
+    <string name="stat_scans_hint">(last 100)</string>
+    <string name="stat_avg_label">Average confidence</string>
+    <string name="stat_streak_label">Study streak</string>
+    <string name="stat_streak_value">%1$d day(s)</string>
+    <string name="stat_none">—</string>
+    <string name="stat_percent">%1$d%%</string>
+    <string name="stat_week_title">Activity in the last 7 days</string>
+    <string name="stat_week_hint">Recognitions per day</string>
+    <string name="stat_week_words">%1$d new words saved in the last 7 days</string>
+    <string name="stat_today">Today</string>
+    <string name="stat_conf_title">Confidence of recognitions</string>
+    <string name="stat_conf_high">High (from %1$d%%)</string>
+    <string name="stat_conf_mid">Medium (%1$d–%2$d%%)</string>
+    <string name="stat_conf_low">Low (below %1$d%%)</string>
+    <string name="stat_conf_row">%1$s: %2$d times (%3$d%%)</string>
+    <string name="stat_top_title">Most recognized words</string>
+    <string name="stat_times">%1$d times</string>
+</resources>

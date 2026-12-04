@@ -36,9 +36,8 @@ public class Speaker {
             return;
         }
         if (status == TextToSpeech.SUCCESS) {
-            int r = engine.setLanguage(Locale.US);
             engine.setSpeechRate(Prefs.getSpeechRate(appContext));
-            ready = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
+            applyAccent();
             if (!ready) Log.w(TAG, "Không hỗ trợ giọng tiếng Anh");
         } else {
             Log.w(TAG, "Khởi tạo TTS thất bại, status=" + status);
@@ -52,6 +51,26 @@ public class Speaker {
             instance = new Speaker(context.getApplicationContext());
         }
         return instance;
+    }
+
+    /**
+     * Áp dụng giọng tiếng Anh đã chọn trong Cài đặt (Mỹ, Anh, Úc).
+     *
+     * @return true nếu máy có đúng giọng đó. Nếu thiếu thì tự quay về giọng Mỹ (hoặc giọng
+     * tiếng Anh mặc định) để vẫn đọc được, và trả về false để màn hình báo cho người dùng.
+     */
+    public boolean applyAccent() {
+        TextToSpeech engine = tts;
+        if (engine == null) return false;
+        Locale want = Prefs.accentLocale(Prefs.getVoiceAccent(appContext));
+        int r = engine.setLanguage(want);
+        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+            int fallback = engine.setLanguage(Locale.US);
+            ready = fallback != TextToSpeech.LANG_MISSING_DATA && fallback != TextToSpeech.LANG_NOT_SUPPORTED;
+            return false;
+        }
+        ready = true;
+        return Locale.US.equals(want) || r >= TextToSpeech.LANG_COUNTRY_AVAILABLE;
     }
 
     /** @return true nếu TTS đã sẵn sàng đọc tiếng Anh */

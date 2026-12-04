@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import androidx.appcompat.app.AppCompatDelegate;
 
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.TimeZone;
 
@@ -15,6 +16,10 @@ public final class Prefs {
     private static final String FILE = "snaplearn_prefs";
     private static final String KEY_THEME = "theme_mode";
     private static final String KEY_RATE = "speech_rate";
+    private static final String KEY_ACCENT = "voice_accent";
+    public static final String ACCENT_US = "us";
+    public static final String ACCENT_UK = "uk";
+    public static final String ACCENT_AU = "au";
     private static final String KEY_STUDY_DAYS = "study_days";
     private static final long DAY_MS = 24L * 60 * 60 * 1000;
     private static final int KEEP_DAYS = 400;
@@ -40,6 +45,21 @@ public final class Prefs {
 
     public static void setSpeechRate(Context c, float rate) {
         sp(c).edit().putFloat(KEY_RATE, rate).apply();
+    }
+
+    /** Giọng đọc tiếng Anh: "us" (Mỹ), "uk" (Anh) hoặc "au" (Úc). */
+    public static String getVoiceAccent(Context c) {
+        return sp(c).getString(KEY_ACCENT, ACCENT_US);
+    }
+
+    public static void setVoiceAccent(Context c, String accent) {
+        sp(c).edit().putString(KEY_ACCENT, accent).apply();
+    }
+
+    public static Locale accentLocale(String accent) {
+        if (ACCENT_UK.equals(accent)) return Locale.UK;
+        if (ACCENT_AU.equals(accent)) return Locale.forLanguageTag("en-AU");
+        return Locale.US;
     }
 
     // ===== Ngày đã ôn tập (để tính chuỗi ngày học trong Thống kê) =====

@@ -194,7 +194,7 @@ public class AiChatBottomSheet extends BottomSheetDialogFragment {
         String text = raw == null ? "" : raw.trim();
         if (text.isEmpty() || waiting) return;
         if (chat == null) {
-            addBubble(getString(R.string.ai_error, "chưa khởi tạo được AI"), false);
+            addBubble(getString(R.string.ai_error, getString(R.string.ai_err_init)), false);
             return;
         }
 
@@ -209,7 +209,7 @@ public class AiChatBottomSheet extends BottomSheetDialogFragment {
         if (!firstSent) {
             // Lần đầu: gửi kèm ảnh và danh sách vật để AI hiểu "2 vật đó" là vật nào
             if (photo != null) b.addImage(photo);
-            b.addText(getString(R.string.ai_context, wordsText) + "\n\nYêu cầu của người dùng: " + text);
+            b.addText(getString(R.string.ai_context, wordsText) + "\n\n" + getString(R.string.ai_user_request) + ": " + text);
         } else {
             b.addText(text);
         }

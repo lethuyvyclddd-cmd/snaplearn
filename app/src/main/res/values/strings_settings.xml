@@ -8,7 +8,18 @@
     <string name="set_theme_light">Sáng</string>
     <string name="set_theme_dark">Tối</string>
 
+    <string name="set_language">Ngôn ngữ giao diện</string>
+    <string name="set_lang_system">Theo hệ thống</string>
+    <string name="set_lang_vi">Tiếng Việt</string>
+    <string name="set_lang_en">English</string>
+
     <string name="set_voice">Giọng đọc</string>
+    <string name="set_voice_accent">Ngôn ngữ giọng đọc</string>
+    <string name="set_voice_speed">Tốc độ đọc</string>
+    <string name="set_accent_us">Tiếng Anh (Mỹ)</string>
+    <string name="set_accent_uk">Tiếng Anh (Anh)</string>
+    <string name="set_accent_au">Tiếng Anh (Úc)</string>
+    <string name="msg_accent_missing">Máy chưa có giọng “%1$s” nên đang dùng giọng mặc định. Hãy cài thêm trong Cài đặt &gt; Văn bản thành giọng nói.</string>
     <string name="set_speed_slow">Chậm</string>
     <string name="set_speed_normal">Bình thường</string>
     <string name="set_speed_fast">Nhanh</string>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="btn_gallery">Choose a photo from the gallery</string>
+    <string name="msg_gallery_error">Couldn\'t open the photo: %1$s</string>
+    <string name="msg_crop_hint">Drag the photo and pinch with two fingers to center the object in the frame</string>
+    <string name="btn_crop_use">Use this photo</string>
+    <string name="btn_crop_reset">Reset</string>
+</resources>
